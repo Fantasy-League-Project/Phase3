@@ -249,6 +249,63 @@ class TestLeagueEngine(unittest.TestCase):
 
         self.assertEqual(result, 0)
 
+    # Test maximum team size is 5 across engine and FantasyTeam
+    def test_max_team_size_five(self):
+        extra_ids = ["P103", "P104", "P105", "P106"]
+        for pid in extra_ids:
+            self.catalog.add_player(
+                Player(pid, f"Player {pid}", "India", "MI", "Batsman", "Right Hand", "None", "Active")
+            )
+
+        team = self.engine.register_team("Dream XI", "Jatin")
+        for pid in ["P101", "P102", "P103", "P104", "P105"]:
+            self.engine.add_player_to_team("Jatin", pid)
+
+        self.assertEqual(team.get_team_size(), 5)
+
+        with self.assertRaises(ValueError):
+            self.engine.add_player_to_team("Jatin", "P106")
+
+    # Test simulate_round does not partially mutate round if a player is already recorded
+    def test_simulate_round_no_partial_mutation(self):
+        self.engine.register_team("Dream XI", "Jatin")
+        self.engine.add_player_to_team("Jatin", "P102")
+        self.engine.add_player_to_team("Jatin", "P101")
+
+        self.engine.record_player_performance("Round 1", "P101", {"runs": 25})
+
+        with self.assertRaises(ValueError):
+            self.engine.simulate_round("Round 1")
+
+        self.assertNotIn("P102", self.calculator.round_stats["Round 1"])
+
+    # Test round-wise team standings & round winners vs overall leaderboard
+    def test_generate_round_leaderboard(self):
+        self.engine.register_team("Dream XI", "Jatin")
+        self.engine.register_team("Super XI", "Rahul")
+
+        self.engine.add_player_to_team("Jatin", "P101")
+        self.engine.add_player_to_team("Rahul", "P102")
+
+        # Round 1: Rahul wins
+        self.engine.record_player_performance("Round 1", "P101", {"runs": 10})
+        self.engine.record_player_performance("Round 1", "P102", {"runs": 40})
+
+        # Round 2: Jatin wins and takes overall lead
+        self.engine.record_player_performance("Round 2", "P101", {"runs": 60})
+        self.engine.record_player_performance("Round 2", "P102", {"runs": 5})
+
+        r1 = self.engine.generate_round_leaderboard("Round 1")
+        r2 = self.engine.generate_round_leaderboard("Round 2")
+        overall = self.engine.generate_leaderboard()
+
+        self.assertEqual(r1[0][0].team_name, "Super XI")
+        self.assertEqual(r1[0][1], 40)
+        self.assertEqual(r2[0][0].team_name, "Dream XI")
+        self.assertEqual(r2[0][1], 70)
+        self.assertEqual(overall[0][0].team_name, "Dream XI")
+        self.assertEqual(overall[0][1], 80)
+
 
 if __name__ == "__main__":
     unittest.main()

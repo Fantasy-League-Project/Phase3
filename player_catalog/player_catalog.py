@@ -25,12 +25,7 @@ class PlayerCatalog:
     # Retrieve player using ID
     def get_player(self, player_id):
 
-        player = self.players.get(player_id)
-
-        if player is None:
-            print("Error: Player does not exist.")
-
-        return player
+        return self.players.get(player_id)
 
     # Retrieve all players
     def get_all_players(self):
@@ -53,9 +48,4 @@ class PlayerCatalog:
     # Remove player using ID
     def remove_player(self, player_id):
 
-        removed_player = self.players.pop(player_id, None)
-
-        if removed_player is None:
-            print("Player not found.")
-
-        return removed_player
+        return self.players.pop(player_id, None)

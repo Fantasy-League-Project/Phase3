@@ -149,6 +149,16 @@ class TestPointsCalculator(unittest.TestCase):
         self.assertEqual(self.calculator.round_stats, {})
         self.assertEqual(self.calculator.round_points, {})
 
+    # Test round-specific points and round list
+    def test_player_round_points_and_get_rounds(self):
+        self.calculator.record_round_player("Round 1", 101, {"runs": 20})
+        self.calculator.record_round_player("Round 2", 101, {"runs": 50})
+
+        self.assertEqual(self.calculator.get_rounds(), ["Round 1", "Round 2"])
+        self.assertEqual(self.calculator.get_player_round_points("Round 1", 101), 20)
+        self.assertEqual(self.calculator.get_player_round_points("Round 2", 101), 60)
+        self.assertEqual(self.calculator.get_player_round_points("Round 3", 101), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

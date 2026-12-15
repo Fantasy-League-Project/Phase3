@@ -3,7 +3,7 @@ from fantasy_team.fantasy_team import FantasyTeam
 
 
 class LeagueEngine:
-    MAX_TEAM_SIZE = 5
+    MAX_TEAM_SIZE = FantasyTeam.MAX_PLAYERS
 
     def __init__(self, catalog, scoring_rule, points_calculator):
         self.catalog = catalog
@@ -134,6 +134,13 @@ class LeagueEngine:
         if not selected_players:
             raise ValueError("No players have been selected in any team yet.")
 
+        existing_round = self.points_calculator.round_stats.get(round_name, {})
+        for player_id in selected_players:
+            if player_id in existing_round:
+                raise ValueError(
+                    f"Player '{player_id}' already recorded in round '{round_name}'."
+                )
+
         round_results = []
         for player_id, player in selected_players.items():
             stats = self._generate_random_stats(player)
@@ -148,6 +155,14 @@ class LeagueEngine:
             total_points += self.points_calculator.get_player_total_points(player.player_id)
         return total_points
 
+    def calculate_team_round_points(self, team, round_name):
+        round_total = 0
+        for player in team.get_players():
+            round_total += self.points_calculator.get_player_round_points(
+                round_name, player.player_id
+            )
+        return round_total
+
     # ----------------------------------------------------------
     # LEADERBOARD GENERATION & DISPLAY
     # ----------------------------------------------------------
@@ -156,6 +171,15 @@ class LeagueEngine:
         standings = []
         for team in self.teams.values():
             points = self.calculate_team_points(team)
+            standings.append((team, points))
+
+        standings.sort(key=lambda item: (-item[1], item[0].team_name.lower()))
+        return standings
+
+    def generate_round_leaderboard(self, round_name):
+        standings = []
+        for team in self.teams.values():
+            points = self.calculate_team_round_points(team, round_name)
             standings.append((team, points))
 
         standings.sort(key=lambda item: (-item[1], item[0].team_name.lower()))
@@ -186,3 +210,45 @@ class LeagueEngine:
             print(f"Current Leader: {winners[0]} ({highest_points} pts)")
         else:
             print(f"Current Tie: {', '.join(winners)} ({highest_points} pts)")
+
+    def display_round_winners(self):
+        rounds = self.points_calculator.get_rounds()
+        if not rounds:
+            print("\nNo round data available.")
+            return
+
+        if not self.teams:
+            print("\nNo fantasy teams registered yet.")
+            return
+
+        for round_name in rounds:
+            standings = self.generate_round_leaderboard(round_name)
+            print(f"\n========== {round_name.upper()} TEAM STANDINGS ==========")
+            print(f"{'Rank':<6} {'Team Name':<20} {'Owner':<16} {'Points':>8}")
+            print("-" * 56)
+            for rank, (team, points) in enumerate(standings, start=1):
+                print(f"{rank:<6} {team.team_name:<20} {team.user_name:<16} {points:>8}")
+            print("-" * 56)
+
+            highest = standings[0][1]
+            winners = [team.team_name for team, pts in standings if pts == highest]
+            if len(winners) == 1:
+                print(f"{round_name} Winner: {winners[0]} ({highest} pts)")
+            else:
+                print(f"{round_name} Tie: {', '.join(winners)} ({highest} pts)")
+
+    def display_final_winner(self):
+        standings = self.generate_leaderboard()
+        if not standings:
+            return
+
+        self.display_leaderboard()
+        highest_points = standings[0][1]
+        winners = [team.team_name for team, pts in standings if pts == highest_points]
+
+        print("\n========================================================")
+        if len(winners) == 1:
+            print(f"  OVERALL LEAGUE WINNER: {winners[0]} ({highest_points} pts)")
+        else:
+            print(f"  OVERALL LEAGUE TIE: {', '.join(winners)} ({highest_points} pts)")
+        print("========================================================")
