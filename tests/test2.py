@@ -1,7 +1,7 @@
 
 from player_catalog.player import Player
-from player_catalog.scoring_rules import ScoringRule
 from player_catalog.player_catalog import PlayerCatalog
+from points_calculation.scoring_rule import ScoringRule
 
 
 print("\n========== PLAYER CATALOG TEST ==========")
@@ -63,30 +63,23 @@ catalog.display_players()
 print("Total players:", len(catalog.get_all_players()))
 
 
-from player_catalog.sample_scoring import scoring
+scoring = ScoringRule()
 
 print("\n========== SCORING RULE TESTING ==========")
 
-# 1. Display all rules
-scoring.display_rules()
-
-# 2. Retrieve a rule
+# 1. Retrieve a rule
 print("\nWicket points:", scoring.get_rule("wicket"))
 
-# 3. Update a rule
+# 2. Update a rule
 scoring.update_rule("wicket", 30)
 print("Updated wicket points:", scoring.get_rule("wicket"))
 
-# 4. Retrieve all rules
-print("\nAll rules:", scoring.get_all_rules())
-
-
-# 6. Test nonexistent rule
+# 3. Test nonexistent rule
 print("\nUnknown rule:", scoring.get_rule("unknown"))
 
 
 
-from fantasy_team.team_selection import FantasyTeam
+from fantasy_team.fantasy_team import FantasyTeam
 from player_catalog.player_catalog import PlayerCatalog
 from player_catalog.sample_players import sample_players
 
@@ -146,7 +139,7 @@ print("\nTesting invalid player:")
 
 try:
     team1.add_player(catalog.get_player("P999"))
-except ValueError as error:
+except TypeError as error:
     print(error)
 
 print("\n========== TESTING COMPLETED ==========")

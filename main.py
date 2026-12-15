@@ -168,10 +168,22 @@ def handle_round_stats(engine):
 
         for i in range(count):
             print(f"\n--- Player {i + 1} of {count} ---")
-            player_id = input("Enter Player ID: ").strip().upper()
+            while True:
+                player_id = input("Enter Player ID (or 'skip' to skip): ").strip().upper()
+                if player_id == "SKIP":
+                    player_id = None
+                    break
+                if engine.catalog.get_player(player_id) is None:
+                    print(f"Error: Player ID '{player_id}' not found in catalog. Try again.")
+                    continue
+                if player_id in engine.points_calculator.round_stats.get(round_name, {}):
+                    print(
+                        f"Error: Player '{player_id}' is already recorded in '{round_name}'. Try another."
+                    )
+                    continue
+                break
 
-            if engine.catalog.get_player(player_id) is None:
-                print(f"Error: Player ID '{player_id}' not found in catalog. Skipping.")
+            if player_id is None:
                 continue
 
             stats = collect_player_stats()
@@ -201,10 +213,11 @@ def main():
         print("2. Round Statistics Entry")
         print("3. Calculate Points & Display Leaderboard")
         print("4. Display Round-wise Player Points")
-        print("5. Exit")
+        print("5. Display Round-wise Team Winners")
+        print("6. Exit")
         print("==========================================")
 
-        choice = input("Enter your choice (1-5): ").strip()
+        choice = input("Enter your choice (1-6): ").strip()
 
         if choice == "1":
             handle_team_selection(engine)
@@ -215,10 +228,15 @@ def main():
         elif choice == "4":
             calculator.display_round_points()
         elif choice == "5":
+            engine.display_round_winners()
+        elif choice == "6":
+            if engine.teams and calculator.get_rounds():
+                engine.display_round_winners()
+                engine.display_final_winner()
             print("\nExiting Fantasy Cricket League System. Goodbye!")
             break
         else:
-            print("Invalid choice! Please select 1 to 5.")
+            print("Invalid choice! Please select 1 to 6.")
 
 
 if __name__ == "__main__":

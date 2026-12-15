@@ -34,6 +34,18 @@ class TestFantasyTeam(unittest.TestCase):
             "Left-arm orthodox", "Active"
         )
 
+        self.player5 = Player(
+            105, "KL Rahul", "India", "LSG",
+            "Wicketkeeper", "Right-hand bat",
+            "None", "Active"
+        )
+
+        self.player6 = Player(
+            106, "Shubman Gill", "India", "GT",
+            "Batsman", "Right-hand bat",
+            "Right-arm off-break", "Active"
+        )
+
     # Test team creation
     def test_team_creation(self):
         self.assertEqual(self.team.team_name, "Dream XI")
@@ -72,11 +84,13 @@ class TestFantasyTeam(unittest.TestCase):
         self.team.add_player(self.player1)
         self.team.add_player(self.player2)
         self.team.add_player(self.player3)
+        self.team.add_player(self.player4)
+        self.team.add_player(self.player5)
 
         with self.assertRaises(ValueError):
-            self.team.add_player(self.player4)
+            self.team.add_player(self.player6)
 
-        self.assertEqual(self.team.get_team_size(), 3)
+        self.assertEqual(self.team.get_team_size(), 5)
 
     # Test removing an existing player
     def test_remove_player(self):

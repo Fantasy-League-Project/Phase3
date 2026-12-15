@@ -53,6 +53,14 @@ class PointsCalculator:
 
         return points
 
+    # Get points for a player in a specific round
+    def get_player_round_points(self, round_name, player_id):
+        return self.round_points.get(round_name, {}).get(player_id, 0)
+
+    # Get all recorded round names in order
+    def get_rounds(self):
+        return list(self.round_points.keys())
+
     # Calculate total points across all rounds
     def get_player_total_points(self, player_id):
 

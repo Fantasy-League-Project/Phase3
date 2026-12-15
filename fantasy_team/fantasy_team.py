@@ -4,7 +4,7 @@ from player_catalog.player import Player
 
 class FantasyTeam:
 
-    MAX_PLAYERS = 3
+    MAX_PLAYERS = 5
 
     def __init__(self, team_name, user_name):
         self.team_name = team_name
@@ -18,7 +18,9 @@ class FantasyTeam:
             raise TypeError("Only Player objects can be added")
 
         if len(self.players) >= self.MAX_PLAYERS:
-            raise ValueError("Fantasy team cannot have more than 3 players")
+            raise ValueError(
+                f"Fantasy team cannot have more than {self.MAX_PLAYERS} players"
+            )
 
         for existing_player in self.players:
             if existing_player.player_id == player.player_id:
